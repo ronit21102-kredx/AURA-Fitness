@@ -1,5 +1,6 @@
 package com.aurafitness.controller;
 
+import com.aurafitness.repository.AppUserRepository;
 import com.aurafitness.repository.OrganizationRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,8 +29,12 @@ class OrganizationControllerTests {
     @Autowired
     private OrganizationRepository organizationRepository;
 
+    @Autowired
+    private AppUserRepository userRepository;
+
     @BeforeEach
     void cleanDatabase() {
+        userRepository.deleteAll();
         organizationRepository.deleteAll();
     }
 

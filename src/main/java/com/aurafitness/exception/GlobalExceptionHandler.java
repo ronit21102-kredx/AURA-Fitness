@@ -23,6 +23,22 @@ public class GlobalExceptionHandler {
         return error(HttpStatus.CONFLICT, "ORGANIZATION_SLUG_EXISTS", exception.getMessage(), request, Map.of());
     }
 
+    @ExceptionHandler(DuplicateUserEmailException.class)
+    public ResponseEntity<ApiError> handleDuplicateUser(
+            DuplicateUserEmailException exception,
+            HttpServletRequest request
+    ) {
+        return error(HttpStatus.CONFLICT, "USER_EMAIL_EXISTS", exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiError> handleUserNotFound(
+            UserNotFoundException exception,
+            HttpServletRequest request
+    ) {
+        return error(HttpStatus.NOT_FOUND, "USER_NOT_FOUND", exception.getMessage(), request, Map.of());
+    }
+
     @ExceptionHandler(OrganizationNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(
             OrganizationNotFoundException exception,
