@@ -7,3 +7,7 @@ spring:
   jpa:
     hibernate:
       ddl-auto: validate
+
+security:
+  jwt:
+    secret: dGVzdC1vbmx5LWF1cmEtZml0bmVzcy1qd3Qtc2VjcmV0LWtleS0zMi1ieXRlcw==

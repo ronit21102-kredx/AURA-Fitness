@@ -33,13 +33,16 @@ Completed organization creation as the first end-to-end vertical slice:
 - [x] Bean Validation request contracts and a consistent API error response.
 - [x] Repository, service, and HTTP integration tests.
 
-The next vertical slice adds organization-scoped users and role assignments:
+The organization-scoped user slice is complete:
 
-1. User and role JPA mappings.
-2. Owner, trainer, and client creation rules.
-3. Password hashing without authentication yet.
-4. Create and retrieve user APIs.
-5. Repository, service, and HTTP integration tests.
+- [x] User and role JPA mappings.
+- [x] Owner, trainer, and client creation rules.
+- [x] Password hashing.
+- [x] Create and retrieve user APIs.
+- [x] Service and HTTP integration tests.
 
-Trainer/client profiles, assignments, and memberships follow after the user
-boundary is working.
+Trainer and client profile APIs create and retrieve role-matched profiles under
+organization-scoped users. The login slice verifies credentials and issues
+signed, one-hour JWTs. Bearer-token verification, route authorization, and
+controlled owner bootstrap are next, before exposing the API publicly.
+Trainer/client assignments and memberships follow.

@@ -42,18 +42,12 @@ class OrganizationControllerTests {
     void createsAndRetrievesOrganization() throws Exception {
         String response = mockMvc.perform(post("/api/v1/organizations")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "AURA Fitness",
-                                  "slug": "AURA-Fitness",
-                                  "timezone": "Asia/Kolkata"
-                                }
-                                """))
+                        .content(ApiTestAuth.registration("AURA-Fitness")))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", matchesPattern(".*/api/v1/organizations/[0-9a-f-]+$")))
                 .andExpect(jsonPath("$.name").value("AURA Fitness"))
                 .andExpect(jsonPath("$.slug").value("aura-fitness"))
-                .andExpect(jsonPath("$.timezone").value("Asia/Kolkata"))
+                .andExpect(jsonPath("$.timezone").value("UTC"))
                 .andExpect(jsonPath("$.status").value("ACTIVE"))
                 .andReturn()
                 .getResponse()
@@ -61,7 +55,8 @@ class OrganizationControllerTests {
 
         String id = com.jayway.jsonpath.JsonPath.read(response, "$.id");
 
-        mockMvc.perform(get("/api/v1/organizations/{id}", id))
+        mockMvc.perform(get("/api/v1/organizations/{id}", id)
+                        .header("Authorization", ApiTestAuth.ownerToken(mockMvc, "aura-fitness")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(id))
                 .andExpect(jsonPath("$.slug").value("aura-fitness"));
@@ -69,9 +64,7 @@ class OrganizationControllerTests {
 
     @Test
     void returnsConflictForDuplicateSlug() throws Exception {
-        String request = """
-                {"name":"AURA Fitness","slug":"aura-fitness","timezone":"UTC"}
-                """;
+        String request = ApiTestAuth.registration("aura-fitness");
         mockMvc.perform(post("/api/v1/organizations")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
@@ -100,9 +93,13 @@ class OrganizationControllerTests {
     }
 
     @Test
-    void returnsNotFoundForUnknownOrganization() throws Exception {
-        mockMvc.perform(get("/api/v1/organizations/00000000-0000-0000-0000-000000000001"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.code").value("ORGANIZATION_NOT_FOUND"));
+    void deniesUnknownOrganizationOutsideTokenScope() throws Exception {
+        mockMvc.perform(post("/api/v1/organizations")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(ApiTestAuth.registration("aura-fitness")))
+                .andExpect(status().isCreated());
+        mockMvc.perform(get("/api/v1/organizations/00000000-0000-0000-0000-000000000001")
+                        .header("Authorization", ApiTestAuth.ownerToken(mockMvc, "aura-fitness")))
+                .andExpect(status().isForbidden());
     }
 }

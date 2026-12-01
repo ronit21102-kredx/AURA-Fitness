@@ -42,8 +42,10 @@ class UserControllerTests {
     @Test
     void createsAndRetrievesOrganizationUser() throws Exception {
         String organizationId = createOrganization("aura-fitness");
+        String token = ApiTestAuth.ownerToken(mockMvc, "aura-fitness");
 
         String response = mockMvc.perform(post("/api/v1/organizations/{organizationId}/users", organizationId)
+                        .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {
@@ -75,7 +77,7 @@ class UserControllerTests {
                         "/api/v1/organizations/{organizationId}/users/{userId}",
                         organizationId,
                         userId
-                ))
+                ).header("Authorization", token))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(userId))
                 .andExpect(jsonPath("$.organizationId").value(organizationId));
@@ -84,6 +86,7 @@ class UserControllerTests {
     @Test
     void returnsConflictForDuplicateEmailWithinOrganization() throws Exception {
         String organizationId = createOrganization("aura-fitness");
+        String token = ApiTestAuth.ownerToken(mockMvc, "aura-fitness");
         String request = """
                 {
                   "email": "owner@aura.fit",
@@ -94,11 +97,13 @@ class UserControllerTests {
                 """;
 
         mockMvc.perform(post("/api/v1/organizations/{organizationId}/users", organizationId)
+                        .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isCreated());
 
         mockMvc.perform(post("/api/v1/organizations/{organizationId}/users", organizationId)
+                        .header("Authorization", token)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(request))
                 .andExpect(status().isConflict())
@@ -108,13 +113,7 @@ class UserControllerTests {
     private String createOrganization(String slug) throws Exception {
         String response = mockMvc.perform(post("/api/v1/organizations")
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("""
-                                {
-                                  "name": "AURA Fitness",
-                                  "slug": "%s",
-                                  "timezone": "Asia/Kolkata"
-                                }
-                                """.formatted(slug)))
+                        .content(ApiTestAuth.registration(slug)))
                 .andExpect(status().isCreated())
                 .andReturn()
                 .getResponse()

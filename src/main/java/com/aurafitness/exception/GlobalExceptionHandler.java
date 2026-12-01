@@ -15,6 +15,26 @@ import java.util.TreeMap;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<ApiError> handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
+        return error(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(ProfileAlreadyExistsException.class)
+    public ResponseEntity<ApiError> handleProfileExists(ProfileAlreadyExistsException exception, HttpServletRequest request) {
+        return error(HttpStatus.CONFLICT, "PROFILE_ALREADY_EXISTS", exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(ProfileNotFoundException.class)
+    public ResponseEntity<ApiError> handleProfileNotFound(ProfileNotFoundException exception, HttpServletRequest request) {
+        return error(HttpStatus.NOT_FOUND, "PROFILE_NOT_FOUND", exception.getMessage(), request, Map.of());
+    }
+
+    @ExceptionHandler(ProfileRoleMismatchException.class)
+    public ResponseEntity<ApiError> handleProfileRoleMismatch(ProfileRoleMismatchException exception, HttpServletRequest request) {
+        return error(HttpStatus.BAD_REQUEST, "PROFILE_ROLE_MISMATCH", exception.getMessage(), request, Map.of());
+    }
+
     @ExceptionHandler(DuplicateOrganizationSlugException.class)
     public ResponseEntity<ApiError> handleDuplicateSlug(
             DuplicateOrganizationSlugException exception,

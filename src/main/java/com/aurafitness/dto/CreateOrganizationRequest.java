@@ -3,6 +3,8 @@ package com.aurafitness.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 public record CreateOrganizationRequest(
         @NotBlank(message = "name is required")
@@ -19,6 +21,8 @@ public record CreateOrganizationRequest(
 
         @NotBlank(message = "timezone is required")
         @Size(max = 50, message = "timezone must be at most 50 characters")
-        String timezone
+        String timezone,
+
+        @Valid @NotNull(message = "owner is required") CreateOwnerRequest owner
 ) {
 }

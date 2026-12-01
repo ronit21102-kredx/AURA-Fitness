@@ -12,12 +12,14 @@ Learning-first fitness coaching platform built as a Spring Boot modular monolith
 
 ```bash
 docker compose up -d
+export JWT_SECRET="$(openssl rand -base64 32)"
 mvn spring-boot:run
 ```
 
 The PostgreSQL container listens on port `5432`. Flyway applies the versioned
 schema migrations when the application starts. The server listens on port
-`8000`.
+`8000`. Keep `JWT_SECRET` stable across restarts; changing it invalidates
+previously issued tokens. Set it in the environment before running the JAR too.
 
 The local defaults are defined in `compose.yml`. To override them, export:
 
@@ -62,6 +64,38 @@ curl http://localhost:8000/api/v1/organizations/{id}
 
 Organization slugs are normalized to lowercase and must be unique. Timezones
 must be valid IANA identifiers such as `Asia/Kolkata` or `UTC`.
+
+## User profiles
+
+Create a user with `POST /api/v1/organizations/{organizationId}/users`, using
+`OWNER`, `TRAINER`, or `CLIENT` as the `role`. A trainer or client can then have
+one corresponding profile:
+
+```bash
+curl -i -X POST http://localhost:8000/api/v1/organizations/{organizationId}/users/{userId}/trainer-profile \
+  -H 'Content-Type: application/json' \
+  -d '{"certification":"NASM","bio":"Strength coach","capacity":12}'
+```
+
+For clients, use `/client-profile` with optional `dateOfBirth`, `goals`, and
+`emergencyContact` fields. `GET` on either profile URL retrieves the profile.
+Profile creation requires the matching user role and returns `409` when the
+profile already exists. Medical notes are not exposed by these APIs.
+
+## Login
+
+After creating an organization and user, request an access token:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/auth/login \
+  -H 'Content-Type: application/json' \
+  -d '{"organizationSlug":"aura-fitness","email":"trainer@aura.fit","password":"secure-password"}'
+```
+
+The response contains `accessToken`, `tokenType: Bearer`, and `expiresAt`.
+Tokens last one hour. An unknown organization or user, wrong password, or
+inactive account returns `401 INVALID_CREDENTIALS`. The current APIs do not yet
+verify bearer tokens or enforce role authorization; do not expose them publicly.
 
 ## Package and run
 
