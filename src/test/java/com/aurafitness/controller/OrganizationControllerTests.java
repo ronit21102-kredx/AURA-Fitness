@@ -89,7 +89,8 @@ class OrganizationControllerTests {
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"))
                 .andExpect(jsonPath("$.fieldErrors.name").value("name is required"))
                 .andExpect(jsonPath("$.fieldErrors.slug").exists())
-                .andExpect(jsonPath("$.fieldErrors.timezone").value("timezone is required"));
+                .andExpect(jsonPath("$.fieldErrors.timezone").value("timezone is required"))
+                .andExpect(jsonPath("$.fieldErrors.owner").value("owner is required"));
     }
 
     @Test

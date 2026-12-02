@@ -114,6 +114,11 @@ public class AppUser {
         return status;
     }
 
+    public void changeStatus(UserStatus status, Instant now) {
+        this.status = status;
+        this.updatedAt = now;
+    }
+
     public Set<Role> getRoles() {
         return Set.copyOf(roles);
     }

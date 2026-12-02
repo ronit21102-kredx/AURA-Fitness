@@ -8,7 +8,7 @@ phase useful as a learning milestone and a demonstrable product increment.
 
 - [x] Phase 0 — Foundation: Java 17, Spring Boot, Maven, PostgreSQL, Flyway,
   environment configuration, and migration tests.
-- [ ] Phase 1 — Identity and coaching core: organizations, owners, trainers,
+- [x] Phase 1 — Identity and coaching core: organizations, owners, trainers,
   clients, memberships, assignments, validation, and REST APIs.
 - [ ] Phase 2 — Workout engine: exercises, plans, sessions, completion logs,
   trainer approval, and progress history.
@@ -42,7 +42,18 @@ The organization-scoped user slice is complete:
 - [x] Service and HTTP integration tests.
 
 Trainer and client profile APIs create and retrieve role-matched profiles under
-organization-scoped users. The login slice verifies credentials and issues
-signed, one-hour JWTs. Bearer-token verification, route authorization, and
-controlled owner bootstrap are next, before exposing the API publicly.
-Trainer/client assignments and memberships follow.
+organization-scoped users. Login verifies credentials and issues signed one-hour
+JWTs. Bearer-token verification checks current account status, role, and
+organization on protected routes. Public registration creates the first owner
+atomically. Owners can list users and suspend or reactivate other users.
+
+The coaching core now includes trainer/client assignment creation, scoped lists,
+detail retrieval, and ending an assignment. It prevents duplicate active client
+assignments and enforces trainer capacity. Membership plan APIs create, list,
+retrieve, update, and archive plans. Membership APIs enroll clients, list and
+retrieve records, record manual payment status, activate, cancel, and expire
+memberships. Overlapping current memberships are rejected. HTTP tests cover
+role access and the main lifecycle rules.
+
+Next: define explicit API contracts for the workout engine before Phase 2
+implementation. Payment processing and automatic expiration remain later phases.

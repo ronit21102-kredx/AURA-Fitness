@@ -114,7 +114,8 @@ class AuthenticationControllerTests {
                 .andExpect(status().isForbidden());
         mockMvc.perform(get("/api/v1/organizations/{id}", otherOrganizationId)
                         .header("Authorization", trainerToken))
-                .andExpect(status().isForbidden());
+                .andExpect(status().isForbidden())
+                .andExpect(jsonPath("$.code").value("FORBIDDEN"));
 
         jdbcTemplate.update("UPDATE users SET status = 'SUSPENDED' WHERE id = ?", java.util.UUID.fromString(trainerId));
         mockMvc.perform(get(ownUserPath).header("Authorization", trainerToken))

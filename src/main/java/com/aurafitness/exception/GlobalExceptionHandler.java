@@ -15,6 +15,11 @@ import java.util.TreeMap;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
+    @ExceptionHandler(CoachingException.class)
+    public ResponseEntity<ApiError> handleCoaching(CoachingException exception, HttpServletRequest request) {
+        return error(exception.getStatus(), exception.getCode(), exception.getMessage(), request, Map.of());
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiError> handleInvalidCredentials(InvalidCredentialsException exception, HttpServletRequest request) {
         return error(HttpStatus.UNAUTHORIZED, "INVALID_CREDENTIALS", exception.getMessage(), request, Map.of());

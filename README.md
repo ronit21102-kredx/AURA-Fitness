@@ -51,15 +51,22 @@ curl -i -X POST http://localhost:8000/api/v1/organizations \
   -d '{
     "name": "AURA Fitness",
     "slug": "aura-fitness",
-    "timezone": "Asia/Kolkata"
+    "timezone": "Asia/Kolkata",
+    "owner": {
+      "email": "owner@aura.fit",
+      "password": "a-secure-password",
+      "displayName": "AURA Owner"
+    }
   }'
 ```
 
-The API returns `201 Created`, a `Location` header, and the organization JSON.
-Use the returned `id` to retrieve it:
+The API creates the organization and first owner together, returning `201
+Created`, a `Location` header, and the organization JSON. Log in as that owner
+and use the returned `id` to retrieve the organization:
 
 ```bash
-curl http://localhost:8000/api/v1/organizations/{id}
+curl http://localhost:8000/api/v1/organizations/{id} \
+  -H 'Authorization: Bearer <accessToken>'
 ```
 
 Organization slugs are normalized to lowercase and must be unique. Timezones
@@ -68,12 +75,13 @@ must be valid IANA identifiers such as `Asia/Kolkata` or `UTC`.
 ## User profiles
 
 Create a user with `POST /api/v1/organizations/{organizationId}/users`, using
-`OWNER`, `TRAINER`, or `CLIENT` as the `role`. A trainer or client can then have
-one corresponding profile:
+an owner token and `OWNER`, `TRAINER`, or `CLIENT` as the `role`. A trainer or
+client can then have one corresponding profile:
 
 ```bash
 curl -i -X POST http://localhost:8000/api/v1/organizations/{organizationId}/users/{userId}/trainer-profile \
   -H 'Content-Type: application/json' \
+  -H 'Authorization: Bearer <accessToken>' \
   -d '{"certification":"NASM","bio":"Strength coach","capacity":12}'
 ```
 
@@ -94,8 +102,52 @@ curl -X POST http://localhost:8000/api/v1/auth/login \
 
 The response contains `accessToken`, `tokenType: Bearer`, and `expiresAt`.
 Tokens last one hour. An unknown organization or user, wrong password, or
-inactive account returns `401 INVALID_CREDENTIALS`. The current APIs do not yet
-verify bearer tokens or enforce role authorization; do not expose them publicly.
+inactive account returns `401 INVALID_CREDENTIALS`. Send the access token as
+`Authorization: Bearer <accessToken>` on protected requests. Missing or invalid
+tokens return `401`; authenticated requests outside the user's organization or
+permissions return `403`.
+
+Owners can create users and access users and profiles in their organization.
+Trainers and clients can access their own user and profile records. The API
+checks the current user and organization status for each protected request, so
+suspending either blocks existing tokens. Public organization registration
+creates its first owner in the same transaction. Organizations created before
+this registration flow need an existing owner to be manageable through the API.
+
+## Phase 1 coaching APIs
+
+All paths below start with `/api/v1/organizations/{organizationId}` and require a
+bearer token for that organization. Owners can list users with `GET /users` and
+change another user's status with `PATCH /users/{userId}/status`, using
+`{"status":"SUSPENDED"}` or `{"status":"ACTIVE"}`. A suspended user's existing
+token stops working immediately.
+
+| Area | Method and path | Access |
+| --- | --- | --- |
+| Assignments | `POST /assignments` with `trainerId`, `clientId` | Owner |
+| Assignments | `GET /assignments`, `GET /assignments/{id}` | Owner or involved trainer/client; lists are scoped to the caller |
+| Assignments | `PATCH /assignments/{id}/end` | Owner |
+| Plans | `POST /membership-plans`, `PUT /membership-plans/{id}`, `PATCH /membership-plans/{id}/archive` | Owner |
+| Plans | `GET /membership-plans`, `GET /membership-plans/{id}` | Any organization member |
+| Memberships | `POST /memberships` with `clientId`, `planId`, `startsOn` | Owner |
+| Memberships | `GET /memberships`, `GET /memberships/{id}` | Owner or enrolled client; client lists are scoped |
+| Memberships | `PATCH /memberships/{id}/payment-status` with `paymentStatus` | Owner |
+| Memberships | `PATCH /memberships/{id}/activate`, `/cancel`, `/expire` | Owner |
+
+An assignment requires active trainer and client accounts with matching profiles.
+A client may have one active trainer, and a trainer's active assignments may not
+exceed their profile capacity. Ending an assignment frees that capacity.
+
+A plan requires `name`, positive `durationDays`, and nonnegative `price`; `features`
+is optional. Archived plans remain readable but cannot accept new enrollments.
+Enrollment uses the plan duration to calculate an inclusive `endsOn` date and
+starts in `PENDING` status with `PENDING` payment status. Current memberships for
+the same client cannot have overlapping dates. The owner may record `PAID` or
+`FAILED`, and may record `REFUNDED` after `PAID` (which cancels the membership).
+Activation requires `PAID` and a current date within the membership period in
+the organization's timezone. Cancellation applies to pending or active records.
+Expiration can be marked after `endsOn`. Payment status is a manual record; no
+payment provider or automatic expiration job is connected in Phase 1.
 
 ## Package and run
 
@@ -121,3 +173,5 @@ entity mappings but does not create or update the schema.
 
 See [ROADMAP.md](ROADMAP.md) for milestone status and the next implementation
 slice.
+
+Aura is something where client interact with everyday to maintain their fitness journal,with trainers monitoring that information and guiding them.

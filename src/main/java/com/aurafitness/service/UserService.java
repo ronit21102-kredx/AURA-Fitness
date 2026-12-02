@@ -6,6 +6,7 @@ import com.aurafitness.model.AppUser;
 import com.aurafitness.model.Organization;
 import com.aurafitness.model.Role;
 import com.aurafitness.model.RoleName;
+import com.aurafitness.model.UserStatus;
 import com.aurafitness.repository.AppUserRepository;
 import com.aurafitness.repository.RoleRepository;
 import org.springframework.dao.DataIntegrityViolationException;
@@ -16,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Clock;
 import java.util.Locale;
 import java.util.UUID;
+import java.util.List;
 
 @Service
 public class UserService {
@@ -78,5 +80,17 @@ public class UserService {
     public AppUser get(UUID organizationId, UUID userId) {
         return userRepository.findByIdAndOrganizationId(userId, organizationId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
+    }
+
+    @Transactional(readOnly = true)
+    public List<AppUser> list(UUID organizationId) {
+        return userRepository.findByOrganizationIdOrderByDisplayNameAsc(organizationId);
+    }
+
+    @Transactional
+    public AppUser changeStatus(UUID organizationId, UUID userId, UserStatus status) {
+        AppUser user = get(organizationId, userId);
+        user.changeStatus(status, clock.instant());
+        return user;
     }
 }
