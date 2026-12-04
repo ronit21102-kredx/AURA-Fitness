@@ -1,5 +1,10 @@
 # AURA Fitness Roadmap
 
+This is the original milestone list. The architecture-driven phase definitions
+in `docs/architecture/12-implementation-roadmap.md` supersede the phase names
+below. Account-owned coaching APIs through its Phase 6 are implemented; see
+`README.md` and `docs/operations.md` for contracts and operational limits.
+
 The application starts as a modular monolith with one PostgreSQL database.
 Infrastructure is introduced when a product workflow needs it, keeping each
 phase useful as a learning milestone and a demonstrable product increment.

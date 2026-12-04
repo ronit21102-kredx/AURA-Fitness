@@ -1,0 +1,42 @@
+name: Backend CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: aura_test
+          POSTGRES_USER: aura
+          POSTGRES_PASSWORD: aura
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U aura -d aura_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn --batch-mode test
+      - run: mvn --batch-mode -Dtest=PostgresMigrationTests test
+        env:
+          PG_TEST_URL: jdbc:postgresql://localhost:5432/aura_test
+          PG_TEST_USER: aura
+          PG_TEST_PASSWORD: aura
+      - name: Restore metadata backup
+        env:
+          PGPASSWORD: aura
+        run: |
+          pg_dump -h localhost -U aura -Fc aura_test > /tmp/aura_test.dump
+          createdb -h localhost -U aura aura_restored
+          pg_restore -h localhost -U aura -d aura_restored /tmp/aura_test.dump
+          psql -h localhost -U aura -d aura_restored -Atc "SELECT COUNT(*) FROM flyway_schema_history WHERE success = true" | grep -qx 6

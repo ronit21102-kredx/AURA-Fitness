@@ -11,3 +11,6 @@ spring:
 security:
   jwt:
     secret: dGVzdC1vbmx5LWF1cmEtZml0bmVzcy1qd3Qtc2VjcmV0LWtleS0zMi1ieXRlcw==
+app:
+  verification:
+    inline-token: true

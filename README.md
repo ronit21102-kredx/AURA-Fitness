@@ -174,4 +174,54 @@ entity mappings but does not create or update the schema.
 See [ROADMAP.md](ROADMAP.md) for milestone status and the next implementation
 slice.
 
+## Account-owned coaching API (architecture phases 1–6)
+
+The new API uses global accounts so freelance trainers and clients can use the
+journal without an organization. Existing organization routes and login remain
+available. The architecture phase plan is in
+[docs/architecture/12-implementation-roadmap.md](docs/architecture/12-implementation-roadmap.md).
+
+1. `POST /api/v1/auth/signup` creates a pending account. Verify the emailed token
+   with `POST /api/v1/auth/verify-email` (`{"token":"..."}`), then obtain an
+   account JWT from `POST /api/v1/auth/account-login` (`{"email":"...","password":"..."}`).
+2. A trainer creates `POST /api/v1/me/trainer-profile`, then sends
+   `POST /api/v1/me/coaching-invitations` with `clientAccountId` and grant
+   `scopes`. The client accepts at
+   `POST /api/v1/me/coaching-invitations/{id}/accept` before any personal record
+   becomes available to the trainer. `POST /api/v1/me/coaching-relationships/{id}/revoke`
+   removes that access immediately. `history:read` must be granted explicitly
+   to read records from before acceptance.
+3. Fitness APIs include `/me/fitness-profile`, `/me/goals`, `/exercises`,
+   `/workout-templates`, `/clients/{id}/workout-plans`,
+   `/workout-plans/{id}/revisions`, `/workout-plans/{id}/assignments`,
+   `/me/workout-assignments`, `/me/workout-logs`,
+   `/clients/{id}/nutrition-plans`, `/me/nutrition-assignments`, `/me/meal-logs`,
+   `/me/water-intakes`, `/me/measurements`, and `/me/progress-photos`.
+   Client history is owned by the account. Prescriptions are revisioned and
+   actual logs are separate records.
+4. Photo upload uses `POST /me/media/upload-intents`, authenticated binary
+   `PUT /me/media/{id}/content`, and `POST /me/media/{id}/finalize`. Downloads
+   require a current grant. Images are stored in the private directory set by
+   `MEDIA_PRIVATE_DIRECTORY`; use a persistent private volume in deployment.
+5. `GET /api/v1/me/dashboard` and `GET /api/v1/trainers/me/dashboard` accept
+   `from` and `to` ISO dates (at most one year). `GET /api/v1/me/audit-events`
+   returns recent actions. The generated API contract is at `/v3/api-docs` and
+   Swagger UI at `/swagger-ui.html`; `/prometheus` exposes metrics to an
+   authenticated caller.
+
+Account registration requires SMTP configuration (`SPRING_MAIL_HOST` and
+related `SPRING_MAIL_*` settings). For local development only, set
+`AURA_VERIFICATION_INLINE=true`; signup then returns `verificationToken` in its
+response. Production should leave this false and set
+`AURA_VERIFICATION_FROM`. Tokens expire after 24 hours. Authentication routes
+are limited to 30 requests per minute per remote address per process.
+
+An existing organization user can link a new verified account with
+`POST /api/v1/me/organization-memberships/link-legacy` using
+`organizationId` and `legacyPassword`. The email must match. This preserves
+the old user ID while enabling the new gym membership and invitation routes.
+
+See [docs/operations.md](docs/operations.md) for deployment, backup, restore,
+and current operational limits.
+
 Aura is something where client interact with everyday to maintain their fitness journal,with trainers monitoring that information and guiding them.
