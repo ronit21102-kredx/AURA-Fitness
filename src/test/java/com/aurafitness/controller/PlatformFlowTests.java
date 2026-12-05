@@ -20,6 +20,9 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 class PlatformFlowTests {
     @Autowired MockMvc mvc;
     @Autowired ObjectMapper mapper;
+    @Test void demoLoginIsDisabledByDefault() throws Exception {
+        postJson("/api/v1/auth/demo-login", null, Map.of("role", "client"), 404);
+    }
     JsonNode postJson(String path,String token,Object body,int status) throws Exception {
         var request=post(path).contentType(MediaType.APPLICATION_JSON).content(mapper.writeValueAsBytes(body));
         if(token!=null) request.header("Authorization","Bearer "+token);
@@ -48,8 +51,10 @@ class PlatformFlowTests {
         String trainerId=getJson("/api/v1/me",trainer,200).get("id").asText();
         String clientId=getJson("/api/v1/me",client,200).get("id").asText();
         postJson("/api/v1/me/trainer-profile",trainer,Map.of("capacity",2),201);
-        JsonNode invitation=postJson("/api/v1/me/coaching-invitations",trainer,Map.of("clientAccountId",clientId,"scopes",new String[]{"workouts:write","workouts:read","nutrition:write","nutrition:read","progress:read","profile:read","photos:read","feedback:write"}),201);
+        JsonNode invitation=postJson("/api/v1/me/coaching-invitations",trainer,Map.of("clientEmail","platform-client@example.com","scopes",new String[]{"workouts:write","workouts:read","nutrition:write","nutrition:read","progress:read","profile:read","photos:read","feedback:write"}),201);
         String relation=invitation.get("id").asText();
+        assertThat(invitation.get("client_name").asText()).isEqualTo("platform-client@example.com");
+        assertThat(getJson("/api/v1/me/coaching-invitations",client,200).get(0).get("trainer_name").asText()).isEqualTo("platform-trainer@example.com");
         getJson("/api/v1/clients/"+clientId+"/fitness-profile",trainer,403);
         postJson("/api/v1/me/coaching-invitations/"+relation+"/accept",client,Map.of(),200);
         JsonNode exercise=postJson("/api/v1/me/exercises",trainer,Map.of("name","Squat","movementType","STRENGTH"),201);

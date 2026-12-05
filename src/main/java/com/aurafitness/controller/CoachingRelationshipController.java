@@ -20,7 +20,13 @@ public class CoachingRelationshipController {
     @PostMapping("/me/coaching-invitations") @ResponseStatus(HttpStatus.CREATED) @Transactional
     public Map<String,Object> direct(@AuthenticationPrincipal Jwt jwt,@RequestBody Map<String,Object> body) {
         UUID trainer=s.actor(jwt); s.trainer(trainer);
-        return invite(trainer,s.uid(body.get("clientAccountId")),null,trainer,body.get("scopes"));
+        UUID client;
+        if (body.get("clientAccountId")!=null) client=s.uid(body.get("clientAccountId"));
+        else {
+            String email=s.required(body,"clientEmail").toLowerCase(Locale.ROOT);
+            client=s.uid(s.one("SELECT id FROM accounts WHERE email=? AND status='ACTIVE'",email),"id");
+        }
+        return invite(trainer,client,null,trainer,body.get("scopes"));
     }
     @PostMapping("/organizations/{orgId}/coaching-invitations") @ResponseStatus(HttpStatus.CREATED) @Transactional
     public Map<String,Object> gym(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID orgId,@RequestBody Map<String,Object> body) {
@@ -42,11 +48,11 @@ public class CoachingRelationshipController {
     }
     @GetMapping("/me/coaching-invitations")
     public List<Map<String,Object>> invitations(@AuthenticationPrincipal Jwt jwt) {
-        return s.rows("SELECT * FROM coaching_relationships WHERE client_account_id=? AND status='INVITED' ORDER BY invited_at DESC",s.actor(jwt));
+        return s.rows(RELATIONSHIP_SELECT+" WHERE r.client_account_id=? AND r.status='INVITED' ORDER BY r.invited_at DESC",s.actor(jwt));
     }
     @GetMapping("/me/coaching-relationships")
     public List<Map<String,Object>> relationships(@AuthenticationPrincipal Jwt jwt) {
-        UUID actor=s.actor(jwt); return s.rows("SELECT * FROM coaching_relationships WHERE client_account_id=? OR trainer_account_id=? ORDER BY invited_at DESC",actor,actor);
+        UUID actor=s.actor(jwt); return s.rows(RELATIONSHIP_SELECT+" WHERE r.client_account_id=? OR r.trainer_account_id=? ORDER BY r.invited_at DESC",actor,actor);
     }
     @PostMapping("/me/coaching-invitations/{id}/accept") @Transactional
     public Map<String,Object> accept(@AuthenticationPrincipal Jwt jwt,@PathVariable UUID id) {
@@ -104,5 +110,6 @@ public class CoachingRelationshipController {
         s.db.update("UPDATE member_invitations SET status='ACCEPTED' WHERE id=?",id);
         s.audit(actor,"ACCEPT","MEMBER_INVITATION",id); return s.one("SELECT * FROM member_invitations WHERE id=?",id);
     }
-    private Map<String,Object> relationship(UUID id) { return s.one("SELECT * FROM coaching_relationships WHERE id=?",id); }
+    private static final String RELATIONSHIP_SELECT="SELECT r.*, c.display_name AS client_name, c.email AS client_email, t.display_name AS trainer_name, t.email AS trainer_email FROM coaching_relationships r JOIN accounts c ON c.id=r.client_account_id JOIN accounts t ON t.id=r.trainer_account_id";
+    private Map<String,Object> relationship(UUID id) { return s.one(RELATIONSHIP_SELECT+" WHERE r.id=?",id); }
 }

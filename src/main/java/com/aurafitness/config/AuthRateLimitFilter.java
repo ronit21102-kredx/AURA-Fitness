@@ -24,7 +24,7 @@ public class AuthRateLimitFilter extends OncePerRequestFilter {
     private static class Window { final long minute; final AtomicInteger count=new AtomicInteger(); Window(long minute) { this.minute=minute; } }
     @Override protected void doFilterInternal(HttpServletRequest request,HttpServletResponse response,FilterChain chain) throws ServletException,IOException {
         String path=request.getRequestURI();
-        if(!"POST".equals(request.getMethod()) || !(path.equals("/api/v1/auth/login")||path.equals("/api/v1/auth/account-login")||path.equals("/api/v1/auth/signup")||path.equals("/api/v1/auth/verify-email"))) {
+        if(!"POST".equals(request.getMethod()) || !(path.equals("/api/v1/auth/login")||path.equals("/api/v1/auth/account-login")||path.equals("/api/v1/auth/demo-login")||path.equals("/api/v1/auth/signup")||path.equals("/api/v1/auth/verify-email"))) {
             chain.doFilter(request,response); return;
         }
         long minute=Instant.now().getEpochSecond()/60;

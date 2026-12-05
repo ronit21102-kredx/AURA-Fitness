@@ -224,4 +224,14 @@ the old user ID while enabling the new gym membership and invitation routes.
 See [docs/operations.md](docs/operations.md) for deployment, backup, restore,
 and current operational limits.
 
+The complete exported [OpenAPI JSON](docs/openapi.json) can be imported into
+Postman or used to inspect all routes. Regenerate it with
+`mvn -Dtest=ExportOpenApiTests -DexportOpenApi=true test` after changing API
+controllers. See [the Expo mobile integration plan](docs/mobile-app-plan.md)
+for screen-to-endpoint wiring and current contract improvements needed for
+generated TypeScript clients.
+
+For a step by step Expo project setup, dependencies, navigation, session, and
+starter screens, see [the mobile setup guide](docs/expo-setup.md).
+
 Aura is something where client interact with everyday to maintain their fitness journal,with trainers monitoring that information and guiding them.

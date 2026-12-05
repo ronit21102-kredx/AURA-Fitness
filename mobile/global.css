@@ -1,0 +1,47 @@
+@import "tailwindcss";
+@import "uniwind";
+
+@layer theme {
+  .light {
+    --primary: 23 23 23; --primary-foreground: 255 255 255;
+    --card: 248 247 244; --secondary: 239 238 233;
+    --secondary-foreground: 23 23 23; --background: 248 247 244;
+    --foreground: 23 23 23; --muted: 239 238 233;
+    --muted-foreground: 111 109 104; --border: 216 214 208;
+    --input: 216 214 208; --ring: 23 23 23;
+    --destructive: 163 58 50; --accent: 239 238 233;
+    --accent-foreground: 23 23 23; --popover: 255 255 255;
+    --popover-foreground: 23 23 23;
+  }
+  .dark {
+    --primary: 197 242 119; --primary-foreground: 11 18 32;
+    --card: 22 33 48; --secondary: 32 48 60;
+    --secondary-foreground: 234 244 231; --background: 11 18 32;
+    --foreground: 245 249 242; --muted: 29 43 56;
+    --muted-foreground: 159 178 173; --border: 50 66 75;
+    --input: 50 66 75; --ring: 197 242 119;
+    --destructive: 255 113 119; --accent: 37 58 55;
+    --accent-foreground: 213 245 190; --popover: 22 33 48;
+    --popover-foreground: 245 249 242;
+  }
+}
+
+@theme inline {
+  --color-primary: rgb(var(--primary));
+  --color-primary-foreground: rgb(var(--primary-foreground));
+  --color-card: rgb(var(--card));
+  --color-secondary: rgb(var(--secondary));
+  --color-secondary-foreground: rgb(var(--secondary-foreground));
+  --color-background: rgb(var(--background));
+  --color-foreground: rgb(var(--foreground));
+  --color-muted: rgb(var(--muted));
+  --color-muted-foreground: rgb(var(--muted-foreground));
+  --color-border: rgb(var(--border));
+  --color-input: rgb(var(--input));
+  --color-ring: rgb(var(--ring));
+  --color-destructive: rgb(var(--destructive));
+  --color-accent: rgb(var(--accent));
+  --color-accent-foreground: rgb(var(--accent-foreground));
+  --color-popover: rgb(var(--popover));
+  --color-popover-foreground: rgb(var(--popover-foreground));
+}
