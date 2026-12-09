@@ -1,6 +1,48 @@
 # AURA Fitness
 
-Learning-first fitness coaching platform built as a Spring Boot modular monolith.
+A fitness journal and coaching app with an Expo mobile client, a Spring Boot API,
+and PostgreSQL. Clients can track workouts, meals, water, goals, and progress;
+trainers can assign plans and review client activity after an invitation is
+accepted.
+
+## Try the working preview
+
+You need Java 17+, Maven 3.9+, Docker Desktop, and Node.js 22.13+ (or 24.3+).
+Run these commands in separate terminals from a fresh clone:
+
+```bash
+# Terminal 1, repository root
+docker compose up -d --wait
+export JWT_SECRET="$(openssl rand -base64 32)"
+export AURA_VERIFICATION_INLINE=true
+mvn spring-boot:run
+```
+
+```bash
+# Terminal 2, after http://localhost:8000/health reports UP
+cd mobile
+npm ci
+cp .env.example .env.local
+npm run seed:preview
+npm run smoke:preview
+npm run web
+```
+
+Open the URL printed by Expo and sign in with either account in
+`mobile/.preview-accounts.json`. The seed script creates a client, a trainer,
+their coaching relationship, a workout, a nutrition plan, and sample journal
+entries. It generates a new pair of accounts on every run and stores their
+credentials only in that ignored local file. For Expo Go on a physical phone,
+set `EXPO_PUBLIC_API_URL` in `mobile/.env.local` to your computer's LAN URL
+(`http://<LAN-IP>:8000`), then run `npm start -- --lan`; the phone and computer
+must share a network. See the [mobile guide](mobile/README.md) for emulator
+addresses and optional one-tap preview sign-in.
+
+`AURA_VERIFICATION_INLINE=true` exposes verification tokens in signup responses
+for local development. Leave it disabled on a public server and configure SMTP.
+`JWT_SECRET` must remain stable across backend restarts or existing sessions
+will expire. This preview runs on your computer; cloning the GitHub repository
+does not host the app or API.
 
 ## Prerequisites
 
@@ -233,5 +275,3 @@ generated TypeScript clients.
 
 For a step by step Expo project setup, dependencies, navigation, session, and
 starter screens, see [the mobile setup guide](docs/expo-setup.md).
-
-Aura is something where client interact with everyday to maintain their fitness journal,with trainers monitoring that information and guiding them.
